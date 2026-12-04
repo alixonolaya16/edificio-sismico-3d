@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pruebas del cálculo · Edificio sísmico 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="marca">
+            <div>
+                <h1>Pruebas del núcleo de cálculo</h1>
+                <p>Se comparan los resultados del programa con soluciones exactas y ejercicios resueltos a mano</p>
+            </div>
+        </div>
+        <nav class="navegacion">
+            <a href="index.html">← Volver a la aplicación</a>
+        </nav>
+    </header>
+
+    <main class="contenido">
+        <section class="panel">
+            <h2 id="resumen">Ejecutando…</h2>
+            <div class="tabla-desplazable">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Prueba</th>
+                            <th scope="col">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        // Ejecuta las pruebas de js/pruebas.js y llena la tabla
+        import { ejecutarPruebas } from "./js/pruebas.js";
+
+        const resultados = ejecutarPruebas();
+        const cuerpo = document.querySelector("#cuerpo");
+
+        for (const r of resultados) {
+            const fila = document.createElement("tr");
+            const estado = document.createElement("td");
+            const etiqueta = document.createElement("span");
+            etiqueta.className = r.ok ? "etiqueta-bien" : "etiqueta-mal";
+            etiqueta.textContent = r.ok ? "✔ Correcta" : "✘ Falla";
+            estado.append(etiqueta);
+
+            const nombre = document.createElement("td");
+            nombre.textContent = r.nombre;
+            nombre.style.whiteSpace = "normal";
+
+            const detalle = document.createElement("td");
+            detalle.textContent = r.detalle;
+            detalle.style.whiteSpace = "normal";
+            detalle.style.fontFamily = "var(--fuente-numeros)";
+            detalle.style.fontSize = "0.8rem";
+
+            fila.append(estado, nombre, detalle);
+            cuerpo.append(fila);
+        }
+
+        const correctas = resultados.filter(r => r.ok).length;
+        document.querySelector("#resumen").textContent =
+            `${correctas} de ${resultados.length} pruebas correctas`;
+    </script>
+</body>
+</html>
