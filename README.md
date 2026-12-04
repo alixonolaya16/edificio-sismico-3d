@@ -1,5 +1,7 @@
 # Edificio sísmico 3D
 
+**Ver en línea:** https://alixonolaya16.github.io/edificio-sismico-3d/
+
 Aplicación web que calcula los **modos de vibración** y la **respuesta sísmica** de un edificio de cortante (losas rígidas, masa concentrada por piso) con el espectro de diseño de la **NSR-10**, y la muestra en **3D con three.js** y en **realidad aumentada**.
 
 Proyecto final de **Programación 2**.
