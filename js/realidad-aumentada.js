@@ -98,6 +98,21 @@ reticula.visible = false;
 visor.escena.add(reticula);
 
 let fuenteHitTest = null;   // de dónde salen los resultados de hit-test
+let escala = 1;             // factor de tamaño de la maqueta
+
+/** Escala inicial: la altura elegida dividida entre la altura real del edificio. */
+function escalaInicial() {
+    if (selectorEscala.value === "real") return 1;
+    const alturaReal = edificio.pisos.reduce((s, p) => s + p.h, 0);
+    return Number(selectorEscala.value) / alturaReal;
+}
+
+/** Aplica la escala al grupo del edificio y la muestra como 1:N. */
+function aplicarEscala(nueva) {
+    escala = Math.min(Math.max(nueva, 0.005), 1);   // entre 1:200 y 1:1
+    visor.edificio.scale.setScalar(escala);
+    textoCapa.textContent = `Escala 1:${Math.round(1 / escala)}. Toca la pantalla para moverlo; usa − y + para cambiar el tamaño.`;
+}
 
 async function iniciarRA() {
     const sesion = await navigator.xr.requestSession("immersive-ar", {
@@ -107,7 +122,8 @@ async function iniciarRA() {
     });
 
     // El edificio se ve como maqueta: se escala todo el grupo
-    visor.edificio.scale.setScalar(Number(selectorEscala.value));
+    escala = escalaInicial();
+    visor.edificio.scale.setScalar(escala);
     visor.edificio.visible = false;    // aparece al tocar la pantalla
     visor.suelo.visible = false;       // la cuadrícula no hace falta
     capa.hidden = false;
@@ -125,7 +141,7 @@ async function iniciarRA() {
         if (!reticula.visible) return;
         visor.edificio.position.setFromMatrixPosition(reticula.matrix);
         visor.edificio.visible = true;
-        textoCapa.textContent = "Toca otra vez para moverlo. El color de las columnas muestra la deriva.";
+        aplicarEscala(escala);   // también actualiza el texto de la capa
     });
 
     sesion.addEventListener("end", () => {
@@ -158,7 +174,10 @@ botonRA.addEventListener("click", () => {
     });
 });
 
-// El botón "Salir" está encima de la cámara: que su toque no coloque el edificio
-const botonSalir = $("#botonSalirRA");
-botonSalir.addEventListener("beforexrselect", evento => evento.preventDefault());
-botonSalir.addEventListener("click", () => visor.renderizador.xr.getSession()?.end());
+// Los botones están encima de la cámara: que su toque no mueva el edificio
+for (const boton of document.querySelectorAll(".botones-ra button")) {
+    boton.addEventListener("beforexrselect", evento => evento.preventDefault());
+}
+$("#botonSalirRA").addEventListener("click", () => visor.renderizador.xr.getSession()?.end());
+$("#botonMasRA").addEventListener("click", () => aplicarEscala(escala * 1.5));
+$("#botonMenosRA").addEventListener("click", () => aplicarEscala(escala / 1.5));

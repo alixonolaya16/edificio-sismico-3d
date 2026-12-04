@@ -52,11 +52,13 @@
                     <select id="vistaRA"></select>
                 </label>
                 <label class="control">
-                    <span>Tamaño en RA</span>
+                    <span>Altura del edificio en RA</span>
+                    <!-- El valor es la altura en metros que tendrá la maqueta -->
                     <select id="escalaRA">
-                        <option value="0.05">Maqueta de mesa (1:20)</option>
-                        <option value="0.02">Maqueta pequeña (1:50)</option>
-                        <option value="1">Tamaño real (1:1)</option>
+                        <option value="0.4">Maqueta de mesa (40 cm)</option>
+                        <option value="1" selected>Maqueta grande (1 m)</option>
+                        <option value="2">Más alta que una persona (2 m)</option>
+                        <option value="real">Tamaño real</option>
                     </select>
                 </label>
                 <button type="button" id="botonRA" class="boton boton-principal" disabled>Ver en realidad aumentada</button>
@@ -72,7 +74,11 @@
     <!-- Capa que se ve encima de la cámara durante la sesión (dom-overlay) -->
     <div id="capaRA" class="capa-ra" hidden>
         <p id="textoCapa"></p>
-        <button type="button" id="botonSalirRA" class="boton">Salir</button>
+        <div class="botones-ra">
+            <button type="button" id="botonMenosRA" class="boton" aria-label="Hacer más pequeño">−</button>
+            <button type="button" id="botonSalirRA" class="boton">Salir</button>
+            <button type="button" id="botonMasRA" class="boton" aria-label="Hacer más grande">+</button>
+        </div>
     </div>
 
     <script type="module" src="js/realidad-aumentada.js"></script>

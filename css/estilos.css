@@ -811,8 +811,15 @@ figcaption {
     border-radius: 8px;
 }
 
+.botones-ra {
+    display: flex;
+    gap: 0.75rem;
+}
+
 .capa-ra .boton {
-    pointer-events: auto;           /* el botón sí recibe el toque */
+    pointer-events: auto;           /* los botones sí reciben el toque */
+    min-width: 3.2rem;
+    font-size: 1.1rem;
 }
 
 /* Botón deshabilitado (por ejemplo, RA no soportada) */
