@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Análisis modal espectral de un edificio de cortante con visualización 3D (NSR-10).">
+    <title>Edificio sísmico 3D</title>
+
+    <!-- Tipografías (si no hay internet se usan las del sistema) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+
+    <!-- importmap: le dice al navegador de dónde descargar "three" (CDN) -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <!-- ========================= ENCABEZADO ========================= -->
+    <header class="encabezado">
+        <div class="marca">
+            <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+                <rect x="9" y="30" width="22" height="3" rx="1" />
+                <rect x="11" y="21" width="20" height="3" rx="1" />
+                <rect x="13" y="12" width="18" height="3" rx="1" />
+                <path d="M12 30 L13 24 M28 30 L29 24 M14 21 L15 15 M28 21 L29 15" />
+                <path class="onda" d="M2 37 q3 -4 6 0 t6 0 t6 0 t6 0 t6 0 t6 0" />
+            </svg>
+            <div>
+                <h1>Edificio sísmico 3D</h1>
+                <p>Análisis modal espectral de un edificio de cortante · NSR-10</p>
+            </div>
+        </div>
+        <nav class="navegacion" aria-label="Secciones">
+            <a href="#datos">Datos</a>
+            <a href="#visor">3D</a>
+            <a href="#resultados">Resultados</a>
+            <a href="#historial">Historial</a>
+            <a href="ar.html">RA</a>
+            <a href="pruebas.html">Pruebas</a>
+        </nav>
+    </header>
+
+    <!-- Este aviso lo oculta app.js. Si se queda visible es porque la
+         página se abrió con doble clic (file://) y los módulos no cargan. -->
+    <div id="avisoServidor" class="aviso aviso-error" role="alert">
+        Si este mensaje no desaparece, abre el proyecto con <strong>Live Server</strong>
+        (o <code>python -m http.server</code>). Los módulos de JavaScript no funcionan con doble clic.
+    </div>
+
+    <main class="contenido">
+        <!-- ===================== 1. DATOS (formulario) ===================== -->
+        <section id="datos" class="panel panel-datos">
+            <h2><span class="numero">1</span> Datos del edificio</h2>
+
+            <form id="formulario" data-modo="columnas" novalidate>
+                <fieldset>
+                    <legend>General</legend>
+
+                    <label class="campo campo-ancho">
+                        <span>Cargar un ejemplo</span>
+                        <select id="ejemplos">
+                            <option value="">Cargando ejemplos…</option>
+                        </select>
+                    </label>
+
+                    <label class="campo campo-ancho">
+                        <span>Nombre del edificio</span>
+                        <input type="text" name="nombre" maxlength="60" required data-ruta="nombre">
+                    </label>
+
+                    <label class="campo">
+                        <span>Número de pisos</span>
+                        <input type="number" name="nPisos" min="1" max="8" step="1" required data-ruta="nPisos">
+                    </label>
+
+                    <label class="campo">
+                        <span>Rigidez de cada piso</span>
+                        <select name="modoRigidez">
+                            <option value="columnas">Calculada con columnas</option>
+                            <option value="directa">Escrita directamente</option>
+                        </select>
+                    </label>
+
+                    <label class="campo solo-columnas">
+                        <span>Concreto f'c (MPa)</span>
+                        <select name="fc">
+                            <option value="21">21 MPa (3000 psi)</option>
+                            <option value="28">28 MPa (4000 psi)</option>
+                            <option value="35">35 MPa (5000 psi)</option>
+                            <option value="42">42 MPa (6000 psi)</option>
+                        </select>
+                    </label>
+
+                    <label class="campo">
+                        <span>Gravedad g (m/s²)</span>
+                        <input type="number" name="g" min="0" step="any" required data-ruta="g">
+                    </label>
+
+                    <label class="campo">
+                        <span>Frente en planta (m)</span>
+                        <input type="number" name="frente" min="0" step="any" required data-ruta="frente">
+                    </label>
+
+                    <label class="campo">
+                        <span>Fondo en planta (m)</span>
+                        <input type="number" name="fondo" min="0" step="any" required data-ruta="fondo">
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Pisos <small>(el piso 1 es el de abajo)</small></legend>
+                    <div class="tabla-desplazable">
+                        <table class="tabla tabla-pisos">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Piso</th>
+                                    <th scope="col">h <small>(m)</small></th>
+                                    <th scope="col">m <small>(t)</small></th>
+                                    <th scope="col" class="solo-directa">k <small>(kN/m)</small></th>
+                                    <th scope="col" class="solo-columnas">N.º col.</th>
+                                    <th scope="col" class="solo-columnas">b <small>(m)</small></th>
+                                    <th scope="col" class="solo-columnas">h<sub>c</sub> <small>(m)</small></th>
+                                    <th scope="col" class="solo-columnas">k <small>(kN/m)</small></th>
+                                </tr>
+                            </thead>
+                            <!-- Las filas las crea app.js según el número de pisos -->
+                            <tbody id="cuerpoPisos"></tbody>
+                        </table>
+                    </div>
+                    <p class="ayuda">
+                        m es la masa del piso en toneladas (1 t = 1 kN·s²/m), es decir, su peso en kN dividido entre g.
+                    </p>
+                    <p class="ayuda solo-columnas">
+                        k = n·12·E·I / h³, con E = 4700·√f'c (MPa) e I = b·h<sub>c</sub>³ / 12.
+                        h<sub>c</sub> es el lado de la columna en la dirección del sismo.
+                    </p>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Espectro de diseño NSR-10</legend>
+                    <label class="campo campo-corto">
+                        <span>Aa</span>
+                        <input type="number" name="Aa" min="0" step="0.05" required data-ruta="espectro.Aa">
+                    </label>
+                    <label class="campo campo-corto">
+                        <span>Av</span>
+                        <input type="number" name="Av" min="0" step="0.05" required data-ruta="espectro.Av">
+                    </label>
+                    <label class="campo campo-corto">
+                        <span>Fa</span>
+                        <input type="number" name="Fa" min="0" step="0.1" required data-ruta="espectro.Fa">
+                    </label>
+                    <label class="campo campo-corto">
+                        <span>Fv</span>
+                        <input type="number" name="Fv" min="0" step="0.1" required data-ruta="espectro.Fv">
+                    </label>
+                    <label class="campo">
+                        <span>Importancia I</span>
+                        <select name="I" data-ruta="espectro.I">
+                            <option value="1">I · Ocupación normal (1.00)</option>
+                            <option value="1.1">II · Ocupación especial (1.10)</option>
+                            <option value="1.25">III · Atención a la comunidad (1.25)</option>
+                            <option value="1.5">IV · Indispensable (1.50)</option>
+                        </select>
+                    </label>
+                </fieldset>
+
+                <!-- Mensajes de validación -->
+                <ul id="errores" class="errores" aria-live="polite"></ul>
+
+                <div class="acciones">
+                    <button type="submit" class="boton boton-principal">Guardar en historial</button>
+                    <button type="button" id="botonExportar" class="boton">Descargar JSON</button>
+                    <label class="boton">
+                        Abrir JSON
+                        <input type="file" id="archivoImportar" accept=".json,application/json" hidden>
+                    </label>
+                </div>
+                <p id="estado" class="estado" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <!-- ===================== 2. VISOR 3D ===================== -->
+        <section id="visor" class="panel panel-visor">
+            <h2><span class="numero">2</span> Modelo 3D</h2>
+
+            <div id="lienzo3d" class="lienzo3d">
+                <div id="tooltip" class="tooltip" hidden></div>
+                <div class="leyenda" aria-hidden="true">
+                    <span>Deriva baja</span>
+                    <span class="barra"></span>
+                    <span>1 % (límite)</span>
+                </div>
+                <p class="pista">Arrastra para girar · rueda o pellizco para acercar</p>
+            </div>
+
+            <div id="botonesModos" class="botones-modos" role="group" aria-label="Forma que se anima"></div>
+
+            <div class="controles">
+                <label class="control">
+                    <span>Amplificación <output id="valorAmplificacion">×1</output></span>
+                    <input type="range" id="amplificacion" min="0" max="100" value="50">
+                </label>
+                <label class="control">
+                    <span>Velocidad <output id="valorVelocidad">1×</output></span>
+                    <input type="range" id="velocidad" min="0.25" max="2" step="0.25" value="1">
+                </label>
+                <button type="button" id="botonPausa" class="boton" aria-pressed="false">Pausar</button>
+                <a href="ar.html" class="boton">Ver en realidad aumentada</a>
+            </div>
+            <p id="notaVista" class="nota"></p>
+        </section>
+
+        <!-- ===================== 3. RESULTADOS ===================== -->
+        <section id="resultados" class="panel panel-resultados">
+            <h2><span class="numero">3</span> Resultados</h2>
+
+            <div id="tarjetas" class="tarjetas"></div>
+
+            <div class="graficas">
+                <figure>
+                    <canvas id="graficaModos" aria-label="Formas modales"></canvas>
+                    <figcaption>Formas modales {φ} (techo = 1)</figcaption>
+                </figure>
+                <figure>
+                    <canvas id="graficaEspectro" aria-label="Espectro de diseño"></canvas>
+                    <figcaption>Espectro elástico NSR-10 y periodos del edificio</figcaption>
+                </figure>
+            </div>
+
+            <h3>Modos de vibración</h3>
+            <div class="tabla-desplazable">
+                <table class="tabla tabla-numeros" id="tablaModal">
+                    <thead>
+                        <tr>
+                            <th scope="col">Modo</th>
+                            <th scope="col">ω <small>(rad/s)</small></th>
+                            <th scope="col">T <small>(s)</small></th>
+                            <th scope="col">f <small>(Hz)</small></th>
+                            <th scope="col">Γ</th>
+                            <th scope="col">M* <small>(t)</small></th>
+                            <th scope="col">Masa</th>
+                            <th scope="col">Acumulada</th>
+                            <th scope="col">Sa <small>(g)</small></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <h3>Respuesta por piso <small>(combinación SRSS)</small></h3>
+            <div class="tabla-desplazable">
+                <table class="tabla tabla-numeros" id="tablaRespuesta">
+                    <thead>
+                        <tr>
+                            <th scope="col">Piso</th>
+                            <th scope="col">k <small>(kN/m)</small></th>
+                            <th scope="col">u <small>(mm)</small></th>
+                            <th scope="col">Δ <small>(mm)</small></th>
+                            <th scope="col">Deriva</th>
+                            <th scope="col">V <small>(kN)</small></th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <details class="detalles">
+                <summary>Ver matrices [M], [K] y formas modales [Φ]</summary>
+                <div id="matrices" class="matrices"></div>
+            </details>
+        </section>
+
+        <!-- ===================== 4. HISTORIAL ===================== -->
+        <section id="historial" class="panel panel-historial">
+            <h2><span class="numero">4</span> Historial <small>(guardado en este navegador)</small></h2>
+            <label class="campo campo-ancho">
+                <span>Buscar por nombre</span>
+                <input type="search" id="buscador" placeholder="Ej.: 3 pisos">
+            </label>
+            <ul id="listaHistorial" class="lista-historial"></ul>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <p>Programación 2 · Proyecto final · Allison Juliana Rincón Moya y Alixon Dayana Olaya Yate</p>
+        <p>Modelo de cortante: losas rígidas, masa concentrada por piso, sismo en una dirección.</p>
+    </footer>
+
+    <!-- type="module" permite usar import/export entre archivos -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

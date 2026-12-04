@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <!-- Ícono de la app: edificio de 3 pisos sobre una onda sísmica -->
+  <rect width="40" height="40" rx="8" fill="#1f4e79"/>
+  <g fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
+    <rect x="9" y="27" width="22" height="2.5" rx="1"/>
+    <rect x="10" y="19" width="21" height="2.5" rx="1"/>
+    <rect x="11" y="11" width="20" height="2.5" rx="1"/>
+    <path d="M11 27 L11.5 21.5 M29 27 L29.5 21.5 M12 19 L12.5 13.5 M29 19 L29.5 13.5" fill="none"/>
+  </g>
+  <path d="M4 34 q3 -3 6 0 t6 0 t6 0 t6 0 t6 0" fill="none" stroke="#e4572e" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,823 @@
+/* =====================================================================
+   estilos.css — Diseño de la aplicación
+   ---------------------------------------------------------------------
+   • Variables CSS (custom properties) para los colores → modo oscuro
+   • Modelo de caja: box-sizing border-box en todo
+   • Grid para la distribución general, Flexbox para filas de botones
+   • Responsive: una columna en celular, dos en pantallas anchas
+   ===================================================================== */
+
+/* ---------- 1. Variables de diseño (modo claro) ---------- */
+:root {
+    --fondo: #f3f5f7;
+    --superficie: #ffffff;
+    --superficie-2: #f7f9fb;
+    --texto: #17202a;
+    --texto-suave: #5b6773;
+    --borde: #dde3e9;
+    --primario: #1f4e79;          /* azul ingeniería */
+    --primario-texto: #ffffff;
+    --sismo: #e4572e;             /* naranja de alerta */
+    --bien: #2f8a57;
+    --bien-fondo: #e5f4eb;
+    --mal: #c0392b;
+    --mal-fondo: #fbe9e7;
+    --visor-arriba: #eef3f7;
+    --visor-abajo: #dbe4ec;
+    --sombra: 0 1px 2px rgb(16 24 32 / 6%), 0 4px 16px rgb(16 24 32 / 6%);
+    --radio: 12px;
+    --fuente: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --fuente-numeros: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    color-scheme: light;
+}
+
+/* ---------- 2. Modo oscuro (según la preferencia del sistema) ---------- */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --fondo: #0f1419;
+        --superficie: #172029;
+        --superficie-2: #1d2833;
+        --texto: #e6edf3;
+        --texto-suave: #93a1ae;
+        --borde: #2a3642;
+        --primario: #5b9bd5;
+        --primario-texto: #0f1419;
+        --bien: #5cc08a;
+        --bien-fondo: #16301f;
+        --mal: #ef7a6c;
+        --mal-fondo: #3a1d1a;
+        --visor-arriba: #1d2a36;
+        --visor-abajo: #111a22;
+        --sombra: 0 1px 2px rgb(0 0 0 / 30%);
+        color-scheme: dark;
+    }
+}
+
+/* ---------- 3. Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;   /* el ancho incluye padding y borde */
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1rem;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+h1, h2, h3 {
+    line-height: 1.2;
+    margin: 0;
+}
+
+small {
+    font-weight: 400;
+    color: var(--texto-suave);
+}
+
+code {
+    font-family: var(--fuente-numeros);
+    font-size: 0.9em;
+}
+
+/* ---------- 4. Encabezado ---------- */
+.encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.marca h1 {
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+}
+
+.marca p {
+    margin: 0.1rem 0 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    fill: var(--primario);
+    stroke: var(--primario);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.logo .onda {
+    fill: none;
+    stroke: var(--sismo);
+}
+
+.navegacion {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;               /* en celular se desliza de lado */
+}
+
+.navegacion a {
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    color: var(--texto-suave);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.navegacion a:hover,
+.navegacion a:focus-visible {
+    background: var(--superficie-2);
+    color: var(--texto);
+}
+
+/* ---------- 5. Distribución general (Grid) ---------- */
+.contenido {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem) 2rem;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.panel {
+    min-width: 0;                    /* evita que las tablas desborden la grilla */
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    box-shadow: var(--sombra);
+}
+
+.panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.panel h3 {
+    font-size: 1rem;
+    margin: 1.5rem 0 0.6rem;
+}
+
+.numero {
+    display: inline-grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--primario);
+    color: var(--primario-texto);
+    font-size: 0.85rem;
+}
+
+/* Pantallas anchas: formulario a la izquierda, 3D a la derecha */
+@media (min-width: 1000px) {
+    .contenido {
+        grid-template-columns: minmax(400px, 560px) 1fr;
+        align-items: start;
+    }
+
+    .panel-visor {
+        position: sticky;           /* el 3D se queda a la vista al bajar */
+        top: 1rem;
+    }
+
+    .panel-resultados,
+    .panel-historial {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---------- 6. Formulario ---------- */
+fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+legend {
+    padding: 0 0.4rem;
+    font-weight: 600;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.campo-ancho,
+fieldset > .tabla-desplazable,
+fieldset > .ayuda {
+    grid-column: 1 / -1;            /* ocupa toda la fila */
+}
+
+input,
+select {
+    width: 100%;
+    min-height: 2.5rem;             /* fácil de tocar en celular */
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--texto);
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+input[type="number"] {
+    font-family: var(--fuente-numeros);
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--primario);
+    outline-offset: 1px;
+}
+
+/* Campo con error (lo marca app.js con aria-invalid="true") */
+[aria-invalid="true"] {
+    border-color: var(--mal);
+    background: var(--mal-fondo);
+}
+
+.ayuda {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+/* Mostrar u ocultar columnas según el modo de rigidez */
+#formulario[data-modo="columnas"] .solo-directa,
+#formulario[data-modo="directa"] .solo-columnas {
+    display: none;
+}
+
+.errores {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.errores li {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.35rem;
+    border-left: 4px solid var(--mal);
+    background: var(--mal-fondo);
+    border-radius: 6px;
+    font-size: 0.88rem;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.estado {
+    min-height: 1.5em;
+    margin: 0.75rem 0 0;
+    font-size: 0.88rem;
+    color: var(--texto-suave);
+}
+
+.estado[data-tipo="bien"] { color: var(--bien); }
+.estado[data-tipo="error"] { color: var(--mal); }
+
+/* ---------- 7. Botones ---------- */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font: inherit;
+    font-weight: 500;
+    color: var(--texto);
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    text-decoration: none;          /* también sirve para enlaces <a class="boton"> */
+}
+
+.boton:hover {
+    border-color: var(--texto-suave);
+}
+
+.boton-principal {
+    color: var(--primario-texto);
+    background: var(--primario);
+    border-color: var(--primario);
+}
+
+.boton-principal:hover {
+    filter: brightness(1.1);
+}
+
+.boton-pequeno {
+    min-height: 2.1rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.boton-peligro {
+    color: var(--mal);
+}
+
+/* ---------- 8. Tablas ---------- */
+.tabla-desplazable {
+    overflow-x: auto;               /* las tablas anchas se deslizan en celular */
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.tabla th,
+.tabla td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabla thead th {
+    position: sticky;
+    top: 0;
+    background: var(--superficie-2);
+    font-weight: 600;
+}
+
+.tabla tbody tr:last-child > * {
+    border-bottom: none;
+}
+
+/* Resalta la fila bajo el puntero (selector :hover del tema de CSS) */
+.tabla tbody tr:hover,
+.tabla tbody tr.resaltada {
+    background: color-mix(in srgb, var(--primario) 10%, transparent);
+}
+
+.tabla-numeros td {
+    text-align: right;
+    font-family: var(--fuente-numeros);
+}
+
+.tabla-pisos td {
+    padding: 0.3rem;
+    min-width: 4.4rem;
+}
+
+.tabla-pisos input {
+    min-width: 4rem;
+    padding: 0.35rem 0.4rem;
+}
+
+.k-calculada output {
+    font-family: var(--fuente-numeros);
+    color: var(--texto-suave);
+}
+
+/* Punto de color del modo en la tabla modal */
+.punto-modo::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-modo);
+}
+
+.etiqueta-bien,
+.etiqueta-mal {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    font-family: var(--fuente);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.etiqueta-bien { color: var(--bien); background: var(--bien-fondo); }
+.etiqueta-mal { color: var(--mal); background: var(--mal-fondo); }
+
+/* ---------- 9. Visor 3D ---------- */
+.lienzo3d {
+    position: relative;             /* referencia para tooltip y leyenda */
+    height: clamp(340px, 58vh, 620px);
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(var(--visor-arriba), var(--visor-abajo));
+    touch-action: none;             /* el dedo gira el modelo, no la página */
+}
+
+.lienzo3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 170px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: var(--fuente-numeros);
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: var(--sombra);
+    pointer-events: none;           /* no estorba al mouse */
+}
+
+.tooltip[hidden] {
+    display: none;
+}
+
+.tooltip strong {
+    font-family: var(--fuente);
+}
+
+.leyenda {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    background: color-mix(in srgb, var(--superficie) 85%, transparent);
+    border-radius: 6px;
+}
+
+.leyenda .barra {
+    width: 70px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #2e86ab, #e4572e);
+}
+
+.pista {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.75rem;
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--texto-suave);
+}
+
+.botones-modos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+}
+
+.boton-modo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.4rem 0.7rem;
+    font: inherit;
+    color: var(--texto);
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--color-modo);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.boton-modo strong {
+    font-size: 0.85rem;
+}
+
+.boton-modo small {
+    font-size: 0.72rem;
+    font-family: var(--fuente-numeros);
+}
+
+.boton-modo[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--color-modo) 18%, var(--superficie));
+    border-color: var(--color-modo);
+}
+
+.controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.9rem;
+}
+
+.control {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.control output {
+    font-family: var(--fuente-numeros);
+    color: var(--texto);
+}
+
+input[type="range"] {
+    min-height: auto;
+    padding: 0;
+    accent-color: var(--primario);
+    background: none;
+    border: none;
+}
+
+.nota {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+/* ---------- 10. Resultados ---------- */
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+}
+
+.tarjeta {
+    padding: 0.9rem 1rem;
+    background: var(--superficie-2);
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.tarjeta h3 {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+}
+
+.tarjeta .valor {
+    margin: 0.3rem 0 0.2rem;
+    font-family: var(--fuente-numeros);
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+.tarjeta .detalle {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.tarjeta-bien { border-color: var(--bien); background: var(--bien-fondo); }
+.tarjeta-bien .valor { color: var(--bien); }
+.tarjeta-mal { border-color: var(--mal); background: var(--mal-fondo); }
+.tarjeta-mal .valor { color: var(--mal); }
+
+.graficas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.graficas figure {
+    margin: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.graficas canvas {
+    display: block;
+    width: 100%;
+    height: 280px;
+}
+
+figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+.detalles {
+    margin-top: 1.25rem;
+}
+
+.detalles summary {
+    cursor: pointer;
+    font-weight: 600;
+    padding: 0.5rem 0;
+}
+
+.matrices {
+    display: grid;
+    gap: 1rem;
+}
+
+.matrices figure {
+    margin: 0;
+}
+
+.matrices figcaption {
+    text-align: left;
+    margin: 0 0 0.4rem;
+}
+
+.tabla-matriz thead th {
+    text-align: right;
+}
+
+/* ---------- 11. Historial ---------- */
+.lista-historial {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-historial li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.lista-historial li > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+}
+
+.lista-historial .resumen {
+    font-family: var(--fuente-numeros);
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+.lista-historial .vacio {
+    justify-content: center;
+    color: var(--texto-suave);
+    border-style: dashed;
+}
+
+.acciones-item {
+    display: flex;
+    gap: 0.4rem;
+}
+
+/* ---------- 12. Avisos y pie ---------- */
+.aviso {
+    margin: 1rem clamp(1rem, 3vw, 2rem) 0;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+}
+
+.aviso-error {
+    color: var(--mal);
+    background: var(--mal-fondo);
+    border: 1px solid var(--mal);
+}
+
+.pie {
+    padding: 1.5rem clamp(1rem, 3vw, 2rem) 2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--texto-suave);
+}
+
+.pie p {
+    margin: 0.2rem 0;
+}
+
+/* ---------- 13. Celulares ---------- */
+@media (max-width: 600px) {
+    body {
+        font-size: 14px;
+    }
+
+    .marca h1 {
+        font-size: 1.15rem;
+    }
+
+    .encabezado {
+        padding-bottom: 0.6rem;
+    }
+
+    .navegacion {
+        width: 100%;
+    }
+
+    .pista {
+        display: none;              /* menos texto encima del 3D */
+    }
+
+    .tarjeta .valor {
+        font-size: 1.25rem;
+    }
+
+    .graficas canvas {
+        height: 240px;
+    }
+}
+
+/* ---------- 14. Página de realidad aumentada ---------- */
+.contenido-ra {
+    max-width: 900px;
+}
+
+.lienzo-ra {
+    height: clamp(320px, 55vh, 560px);
+}
+
+/* Capa encima de la cámara: arriba el texto, abajo el botón Salir */
+.capa-ra {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem;
+    pointer-events: none;           /* deja pasar los toques a WebXR */
+}
+
+.capa-ra[hidden] {
+    display: none;
+}
+
+.capa-ra p {
+    margin: 0;
+    padding: 0.6rem 0.9rem;
+    max-width: 30rem;
+    text-align: center;
+    color: #ffffff;
+    background: rgb(0 0 0 / 55%);
+    border-radius: 8px;
+}
+
+.capa-ra .boton {
+    pointer-events: auto;           /* el botón sí recibe el toque */
+}
+
+/* Botón deshabilitado (por ejemplo, RA no soportada) */
+.boton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: none;
+}
