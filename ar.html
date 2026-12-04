@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="El edificio analizado, sobre el piso real con realidad aumentada (WebXR).">
+    <title>Realidad aumentada · Edificio sísmico 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/icono.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+
+    <!-- Mismo three.js que la página principal: no se agrega ninguna librería -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="encabezado">
+        <div class="marca">
+            <div>
+                <h1>Realidad aumentada</h1>
+                <p>Pon el edificio como maqueta sobre el piso o una mesa</p>
+            </div>
+        </div>
+        <nav class="navegacion" aria-label="Secciones">
+            <a href="index.html">← Volver a la aplicación</a>
+        </nav>
+    </header>
+
+    <div id="avisoServidor" class="aviso aviso-error" role="alert">
+        Si este mensaje no desaparece, abre el proyecto con <strong>Live Server</strong>
+        (o <code>python -m http.server</code>).
+    </div>
+
+    <main class="contenido contenido-ra">
+        <section class="panel">
+            <h2 id="nombreEdificio">Cargando…</h2>
+            <p id="resumenEdificio" class="nota"></p>
+
+            <div id="lienzoRA" class="lienzo3d lienzo-ra"></div>
+
+            <div class="controles">
+                <label class="control">
+                    <span>Forma que se anima</span>
+                    <select id="vistaRA"></select>
+                </label>
+                <label class="control">
+                    <span>Tamaño en RA</span>
+                    <select id="escalaRA">
+                        <option value="0.05">Maqueta de mesa (1:20)</option>
+                        <option value="0.02">Maqueta pequeña (1:50)</option>
+                        <option value="1">Tamaño real (1:1)</option>
+                    </select>
+                </label>
+                <button type="button" id="botonRA" class="boton boton-principal" disabled>Ver en realidad aumentada</button>
+            </div>
+            <p id="mensajeRA" class="nota" aria-live="polite">Revisando si este navegador soporta realidad aumentada…</p>
+            <p class="ayuda">
+                Se muestra el último edificio que calculaste en la aplicación principal
+                (se lee de <code>localStorage</code>).
+            </p>
+        </section>
+    </main>
+
+    <!-- Capa que se ve encima de la cámara durante la sesión (dom-overlay) -->
+    <div id="capaRA" class="capa-ra" hidden>
+        <p id="textoCapa"></p>
+        <button type="button" id="botonSalirRA" class="boton">Salir</button>
+    </div>
+
+    <script type="module" src="js/realidad-aumentada.js"></script>
+</body>
+</html>
