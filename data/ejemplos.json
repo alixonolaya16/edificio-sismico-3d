@@ -1,0 +1,66 @@
+[
+    {
+        "nombre": "Edificio de 3 pisos en concreto (rigidez por columnas)",
+        "descripcion": "Pórtico de 6 columnas por piso, f'c = 28 MPa. Caso base de la demostración.",
+        "g": 9.81,
+        "frente": 8,
+        "fondo": 6,
+        "modoRigidez": "columnas",
+        "fc": 28,
+        "espectro": { "Aa": 0.15, "Av": 0.20, "Fa": 1.5, "Fv": 2.0, "I": 1.0 },
+        "pisos": [
+            { "h": 3.2, "m": 32, "k": 116578, "ncol": 6, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 30, "k": 141483, "ncol": 6, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 24, "k": 82935,  "ncol": 6, "b": 0.35, "hc": 0.35 }
+        ]
+    },
+    {
+        "nombre": "Validación: 5 pisos iguales (fórmula exacta)",
+        "descripcion": "m = 25 t y k = 45 000 kN/m en todos los pisos: ωj = 2√(k/m)·sen[(2j−1)π/22].",
+        "g": 9.81,
+        "frente": 8,
+        "fondo": 8,
+        "modoRigidez": "directa",
+        "fc": 28,
+        "espectro": { "Aa": 0.15, "Av": 0.20, "Fa": 1.5, "Fv": 2.0, "I": 1.0 },
+        "pisos": [
+            { "h": 3.0, "m": 25, "k": 45000, "ncol": 4, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 25, "k": 45000, "ncol": 4, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 25, "k": 45000, "ncol": 4, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 25, "k": 45000, "ncol": 4, "b": 0.40, "hc": 0.40 },
+            { "h": 3.0, "m": 25, "k": 45000, "ncol": 4, "b": 0.40, "hc": 0.40 }
+        ]
+    },
+    {
+        "nombre": "Validación: 2 pisos iguales (rigidez directa)",
+        "descripcion": "m = 10 t y k = 20 000 kN/m: ω² = (k/m)(3 ∓ √5)/2 y φ1 = [0.618, 1].",
+        "g": 9.81,
+        "frente": 6,
+        "fondo": 5,
+        "modoRigidez": "directa",
+        "fc": 21,
+        "espectro": { "Aa": 0.15, "Av": 0.20, "Fa": 1.5, "Fv": 2.0, "I": 1.0 },
+        "pisos": [
+            { "h": 3.0, "m": 10, "k": 20000, "ncol": 4, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 10, "k": 20000, "ncol": 4, "b": 0.30, "hc": 0.30 }
+        ]
+    },
+    {
+        "nombre": "Edificio flexible de 6 pisos (no cumple deriva)",
+        "descripcion": "Rigidez baja a propósito: la deriva supera el 1 % de la altura del piso.",
+        "g": 9.81,
+        "frente": 10,
+        "fondo": 8,
+        "modoRigidez": "directa",
+        "fc": 21,
+        "espectro": { "Aa": 0.15, "Av": 0.20, "Fa": 1.5, "Fv": 2.0, "I": 1.0 },
+        "pisos": [
+            { "h": 3.0, "m": 40, "k": 9000, "ncol": 6, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 40, "k": 8500, "ncol": 6, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 40, "k": 8000, "ncol": 6, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 40, "k": 7500, "ncol": 6, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 40, "k": 7000, "ncol": 6, "b": 0.30, "hc": 0.30 },
+            { "h": 3.0, "m": 30, "k": 6000, "ncol": 6, "b": 0.30, "hc": 0.30 }
+        ]
+    }
+]
